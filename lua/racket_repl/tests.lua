@@ -1,5 +1,6 @@
 local M = {}
 
+local console = require("racket_repl.console")
 local ns = vim.api.nvim_create_namespace("racket_repl_tests")
 
 M.buf = nil
@@ -47,10 +48,18 @@ function M.open()
 		return
 	end
 
+	-- open console window
 	local previous_win = vim.api.nvim_get_current_win()
+	local console_win = console.get_window()
 
-	-- Open a horizontal split at the bottom.
-	vim.cmd("botright 10split")
+	if console_win then
+		-- Split the console window vertically.
+		vim.api.nvim_set_current_win(console_win)
+		vim.cmd("rightbelow vsplit")
+	else
+		-- No console: use a bottom horizontal split.
+		vim.cmd("botright 10split")
+	end
 
 	M.win = vim.api.nvim_get_current_win()
 

@@ -1,6 +1,7 @@
 local runner = require("racket_repl.runner")
 local parser = require("racket_repl.parser")
 local tests = require("racket_repl.tests")
+local console = require("racket_repl.console")
 
 local M = {}
 
@@ -18,6 +19,8 @@ M.config = vim.deepcopy(defaults)
 
 function M.setup(opts)
 	M.config = vim.tbl_deep_extend("force", vim.deepcopy(defaults), opts or {})
+
+	console.setup(M.config.console)
 end
 
 function M.run()
@@ -75,7 +78,7 @@ function M.run()
 end
 
 function M.toggle_console()
-	vim.notify("RacketConsole: not implemented yet")
+	console.toggle()
 end
 
 function M.toggle_tests()
