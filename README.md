@@ -1,10 +1,34 @@
-# racket-repl.nvim
+<div align="center">
+  <img
+    src="https://raw.githubusercontent.com/devicons/devicon/master/icons/neovim/neovim-original.svg"
+    alt="Neovim"
+    width="75"
+    height="75"
+  />
+  &nbsp;&nbsp;&nbsp;
+  <img
+    src="https://raw.githubusercontent.com/devicons/devicon/master/icons/racket/racket-original.svg"
+    alt="Racket"
+    width="75"
+    height="75"
+  />
 
-A lightweight, DrRacket-inspired Racket execution and testing environment for Neovim.
+  <h1>racket-repl.nvim</h1>
+
+  <p>
+    A lightweight, DrRacket-inspired execution and testing
+    environment for Racket in Neovim.
+  </p>
+</div>
+
 
 `racket-repl.nvim` provides a persistent interactive REPL, asynchronous program execution, and a dedicated test-results window, with a particular focus on the *How to Design Programs* (HtDP) teaching languages.
 
-Built for developers who want to write, run, and test Racket programs without leaving Neovim.
+Built for developers of students who want to write, run, and test Racket programs without leaving Neovim.
+
+## Screenshot
+
+<img width="1658" height="883" alt="Screenshot racket-repl" src="https://github.com/user-attachments/assets/a08d33a7-36a4-4feb-b2ee-bab5fe588582" />
 
 ## Features
 
