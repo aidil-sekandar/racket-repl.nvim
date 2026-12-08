@@ -27,7 +27,7 @@ Built for developers and students who want to write, run, debug, and test Racket
 
 ## Screenshot
 
-<img width="1658" height="883" alt="Screenshot racket-repl" src="https://github.com/user-attachments/assets/a08d33a7-36a4-4feb-b2ee-bab5fe588582" />
+<img width="1658" alt="image" src="https://github.com/user-attachments/assets/d00e2cd3-ec23-4299-b13b-ce03210a7690" />
 
 ## Features
 
