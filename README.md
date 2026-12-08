@@ -242,6 +242,25 @@ Some runtime errors do not provide precise line and column information.
 
 These errors are still displayed, but source navigation is unavailable when the location cannot be determined.
 
+### Memory Limit Protection
+
+`racket-repl.nvim` supports application-level memory limits to prevent runaway Racket programs from consuming excessive memory.
+
+Each execution runs under a Racket custodian with a configurable memory limit. If the execution exceeds the limit, the plugin stops the managed computation and displays an error in the Racket Errors window.
+
+**Configuration**
+
+```lua
+execution = {
+    memory_limit_mb = 256,
+},
+```
+
+The default limit is **256 MiB**.
+
+**Note:** Memory limits are managed by Racket's custodian system, not enforced as a strict operating-system process limit. The limit may be exceeded temporarily, and unexpected worker termination may also be reported as a memory-limit error.
+
+
 ## Commands
 
 | Command | Description |
