@@ -1,20 +1,38 @@
 local M = {}
 
 function M.parse(output)
-	-- Handle both passing and failing test summaries.
+	-- Recognize Racket's test summary formats.
 	local total = output:match("Ran (%d+) tests?%.")
+	local passed = output:match("(%d+) tests? passed%.")
 	local failed = output:match("(%d+) of the %d+ tests? failed%.")
 
-	-- Successful tests use a different output format.
+	-- Some successful runs use a different summary.
 	if not total then
 		total = output:match("All (%d+) tests? passed!")
 	end
 
 	total = tonumber(total)
-	failed = tonumber(failed) or 0
+	passed = tonumber(passed)
+	failed = tonumber(failed)
 
 	if not total then
 		return nil
+	end
+
+	-- Calculate the missing count using the available summary.
+	if passed then
+		failed = total - passed
+	elseif failed then
+		passed = total - failed
+	else
+		-- A recognized summary without counts is not enough
+		-- to determine whether tests passed or failed.
+		if output:match("All %d+ tests? passed!") then
+			passed = total
+			failed = 0
+		else
+			return nil
+		end
 	end
 
 	local failures = {}
@@ -35,7 +53,7 @@ function M.parse(output)
 
 	return {
 		total = total,
-		passed = total - failed,
+		passed = passed,
 		failed = failed,
 		failures = failures,
 	}
