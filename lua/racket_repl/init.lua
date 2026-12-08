@@ -2,6 +2,7 @@ local runner = require("racket_repl.runner")
 local parser = require("racket_repl.parser")
 local tests = require("racket_repl.tests")
 local console = require("racket_repl.console")
+local errors = require("racket_repl.errors")
 
 local M = {}
 
@@ -13,6 +14,9 @@ local defaults = {
 		auto_open = "on_failure",
 		position = "right",
 	},
+	errors = {
+		height = 10,
+	},
 }
 
 M.config = vim.deepcopy(defaults)
@@ -21,6 +25,7 @@ function M.setup(opts)
 	M.config = vim.tbl_deep_extend("force", vim.deepcopy(defaults), opts or {})
 
 	console.setup(M.config.console)
+	errors.setup(M.config.errors)
 end
 
 function M.run()
@@ -43,6 +48,22 @@ function M.run()
 	runner.run(filepath, function(result)
 		-- Parse HtDP test results.
 		local summary = parser.parse(result.stdout .. "\n" .. result.stderr)
+
+		if result.code ~= 0 then
+			local output = result.stderr
+
+			if output == "" then
+				output = result.stdout
+			end
+
+			if output ~= "" then
+				errors.show(output, filepath)
+			else
+				errors.close()
+			end
+		else
+			errors.close()
+		end
 
 		if summary then
 			tests.render(summary, filepath)

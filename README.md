@@ -21,10 +21,9 @@
   </p>
 </div>
 
+`racket-repl.nvim` provides a persistent interactive REPL, asynchronous program execution, and dedicated test-results and error-reporting windows, with a particular focus on the *How to Design Programs* (HtDP) teaching languages.
 
-`racket-repl.nvim` provides a persistent interactive REPL, asynchronous program execution, and a dedicated test-results window, with a particular focus on the *How to Design Programs* (HtDP) teaching languages.
-
-Built for developers of students who want to write, run, and test Racket programs without leaving Neovim.
+Built for developers and students who want to write, run, debug, and test Racket programs without leaving Neovim.
 
 ## Screenshot
 
@@ -36,9 +35,11 @@ Built for developers of students who want to write, run, and test Racket program
 - **Asynchronous execution** — Run Racket programs without blocking the editor.
 - **HtDP test integration** — Detect and summarize `check-expect` test results.
 - **Dedicated test-results window** — Display test failures with expected and actual values.
+- **Error reporting** — Automatically display syntax and runtime errors in a dedicated window.
+- **Error navigation** — Jump to the source of an error when location information is available.
 - **Failure navigation** — Jump directly to the source of a failed test.
 - **Automatic failure reporting** — Open the test-results window when tests fail.
-- **Independent windows** — Toggle the console and test-results window separately.
+- **Independent windows** — Manage the console, test-results window, and error window separately.
 - **Theme-aware highlighting** — Use Neovim's built-in diagnostic highlight groups.
 
 ## Requirements
@@ -46,7 +47,7 @@ Built for developers of students who want to write, run, and test Racket program
 - Neovim 0.10+
 - [Racket](https://racket-lang.org/) installed and available in `PATH`
 - [toggleterm.nvim](https://github.com/akinsho/toggleterm.nvim)
-- [lazy.nvim](https://github.com/folke/lazy.nvim) or another compatible plugin manager
+- A compatible Neovim plugin manager, such as [lazy.nvim](https://github.com/folke/lazy.nvim)
 
 Verify your Racket installation:
 
@@ -72,6 +73,9 @@ Using [lazy.nvim](https://github.com/folke/lazy.nvim):
     tests = {
       auto_open = "on_failure",
       position = "right",
+    },
+    errors = {
+      height = 10,
     },
   },
   keys = {
@@ -103,7 +107,7 @@ Open a `.rkt` file and execute:
 :RacketRun
 ```
 
-The plugin saves no files automatically, so save your changes before running the command.
+The plugin does not save files automatically, so save your changes before running the command.
 
 For example, a program using HtDP's Beginner Student Language:
 
@@ -185,13 +189,68 @@ Neovim jumps to the corresponding source location.
 
 Press `q` to close the test-results window.
 
+### 5. Error reporting
+
+When a Racket program encounters a syntax or runtime error, the plugin automatically opens a dedicated **Racket Errors** window.
+
+For example, a syntax error may produce:
+
+```text
+Racket Errors
+───────────────────────────────────
+
+✗ test_racket.rkt:3:6
+  cond: expected a clause with a question and an answer
+  at: 1
+  in: (cond 1 empty)
+  location...:
+   test_racket.rkt:3:6
+```
+
+The error window:
+
+- Displays the error message returned by Racket.
+- Highlights error headings using Neovim's diagnostic colors.
+- Replaces previous error output when another execution fails.
+- Closes automatically when execution succeeds.
+- Operates independently of the interactive REPL and test-results window.
+
+When a source location is available, press `<CR>` inside the error window to jump to the corresponding line and column.
+
+Press `q` to close the window.
+
+#### Runtime errors
+
+Runtime errors are also displayed in the error window.
+
+For example:
+
+```text
+Racket Errors
+───────────────────────────────────
+
+✗ Execution Error
+  add-two: arity mismatch;
+   the expected number of arguments does not match the given number
+    expected: 1
+    given: 2
+    context...:
+     body of "/path/to/program.rkt"
+```
+
+Some runtime errors do not provide precise line and column information.
+
+These errors are still displayed, but source navigation is unavailable when the location cannot be determined.
+
 ## Commands
 
 | Command | Description |
 |---|---|
-| `:RacketRun` | Run the current Racket file and process its test results |
+| `:RacketRun` | Run the current Racket file and process its results |
 | `:RacketConsole` | Toggle the persistent interactive Racket REPL |
 | `:RacketTests` | Toggle the test-results window |
+
+The error window opens automatically when execution fails and does not currently have a dedicated user command.
 
 ## Keybindings
 
@@ -223,16 +282,18 @@ vim.keymap.set("n", "<leader>re", "<cmd>RacketTests<CR>", {
 })
 ```
 
-### Test-results navigation
+### Window navigation
 
-The test-results buffer provides built-in buffer-local mappings:
+The test-results and error windows provide built-in buffer-local mappings.
 
-| Key | Action |
-|---|---|
-| `<CR>` (Enter) | Jump to the selected test failure |
-| `q` | Close the test-results window |
+| Window | Key | Action |
+|---|---|---|
+| Racket Tests | `<CR>` | Jump to the selected test failure |
+| Racket Tests | `q` | Close the test-results window |
+| Racket Errors | `<CR>` | Jump to the error location, if available |
+| Racket Errors | `q` | Close the error window |
 
-These mappings only apply inside the test-results buffer.
+These mappings only apply inside their respective buffers.
 
 ## Configuration
 
@@ -247,6 +308,9 @@ require("racket_repl").setup({
     auto_open = "on_failure",
     position = "right",
   },
+  errors = {
+    height = 10,
+  },
 })
 ```
 
@@ -260,7 +324,7 @@ When using lazy.nvim, these options can be supplied through the `opts` field.
 
 The REPL currently uses ToggleTerm terminal number `99` to keep it separate from the default terminal.
 
-This number is fixed in v0.1.0 and is not yet configurable.
+This number is fixed in v0.1.1 and is not yet configurable.
 
 ### Test settings
 
@@ -279,11 +343,25 @@ Supported `tests.auto_open` values:
 
 The `"never"` setting disables automatic opening. It does not prevent test results from being collected.
 
-The `tests.position` option is currently reserved for future layout improvements and does not provide full positioning control in v0.1.0.
+The `tests.position` option is currently reserved for future layout improvements and does not provide full positioning control.
+
+### Error settings
+
+| Option | Default | Description |
+|---|---|---|
+| `errors.height` | `10` | Height of the error window when opened as a horizontal split |
+
+The error window opens automatically when execution fails.
+
+When execution succeeds, the window closes automatically.
+
+If the interactive console is visible, the error window opens beside it. Otherwise, it opens as a horizontal split.
+
+The error interface uses a native Neovim scratch buffer rather than a separate terminal process.
 
 ## How It Works
 
-`racket-repl.nvim` separates program execution, test processing, and user-interface management into individual Lua modules.
+`racket-repl.nvim` separates program execution, test processing, error reporting, and user-interface management into individual Lua modules.
 
 ```text
 racket-repl.nvim/
@@ -293,7 +371,8 @@ racket-repl.nvim/
 │       ├── runner.lua      # Asynchronous execution
 │       ├── parser.lua      # Test-output parsing
 │       ├── console.lua     # Interactive Racket REPL
-│       └── tests.lua       # Test-results UI and navigation
+│       ├── tests.lua       # Test-results UI and navigation
+│       └── errors.lua      # Error display and source navigation
 ├── plugin/
 │   └── racket-repl.lua     # Neovim user commands
 ├── tests/
@@ -317,6 +396,8 @@ racket \
 
 The process runs asynchronously, allowing Neovim to remain responsive.
 
+The runner captures the program's standard output, standard error, and exit status.
+
 ### Test parsing
 
 The parser reads the Racket test engine's textual output and extracts:
@@ -334,21 +415,42 @@ The test-results window uses a native Neovim scratch buffer.
 
 It provides read-only output, diagnostic highlighting, and navigation to failed tests.
 
+The window can be hidden and reopened without losing the most recent results.
+
+### Error reporting
+
+When execution fails, the plugin captures Racket's error output and displays it in a dedicated scratch-buffer window.
+
+The error parser looks for source locations in the following format:
+
+```text
+filename:line:column
+```
+
+When a location is available at the beginning of the error output, the plugin stores it for source navigation.
+
+Error messages without recognizable source locations remain visible, but navigation is unavailable.
+
+The error window uses Neovim's built-in diagnostic highlighting and automatically closes after successful execution.
+
 ### Interactive console
 
 The REPL is implemented using ToggleTerm's `Terminal` API.
 
 It maintains a dedicated terminal instance, allowing the Racket process to persist between window toggles.
 
+The REPL operates independently of asynchronous file execution, test parsing, and error reporting.
+
 ## Current Limitations
 
-Version 0.1.0 focuses on providing a usable foundation for HtDP development.
+Version 0.1.1 focuses on providing a usable foundation for HtDP development.
 
 - **HtDP-oriented execution:** The runner is primarily designed for teaching-language programs using the Racket test engine.
 - **Text-based parsing:** Test detection depends on the output format produced by the Racket test engine.
 - **Separate REPL and execution:** Running a file does not automatically load it into the interactive console.
 - **Limited output interface:** General program output is not yet displayed in a dedicated execution-output window.
-- **Basic window management:** The console and test-results window can be toggled independently, but their layout is not fully coordinated in every scenario.
+- **Runtime error navigation:** Some runtime errors do not provide precise source locations, so navigation is not always possible.
+- **Basic window management:** The console, test-results window, and error window can be managed separately, but their layout is not fully coordinated in every scenario.
 - **Fixed terminal number:** The interactive console currently uses ToggleTerm terminal number `99`.
 - **Limited language awareness:** Execution behavior is not yet selected automatically based on the Racket language declaration.
 
@@ -365,3 +467,4 @@ It supports standard Racket languages and the HtDP teaching languages.
 ## License
 
 Distributed under the MIT License. See [LICENSE](LICENSE) for details.
+
